@@ -1,0 +1,102 @@
+import cv2
+import datetime
+import speech_recognition as sr
+import threading
+
+class Multimedia():
+    def __init__(self): 
+        self.video_capture = cv2.VideoCapture(0)
+        self.said = ""
+        self.recognizer = sr.Recognizer()  
+        self.is_show_gray = False
+
+    def video(self): 
+        
+        video_capture = self.video_capture
+        said = self.said
+        while True: 
+            grabbed, frame = video_capture.read()
+            cv2.imshow('Original Video', frame)
+            cv2.waitKey(1)
+            said = self.said
+
+            if self.is_show_gray == True:
+                ret, frame = video_capture.read()
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                cv2.imshow('gray', gray)
+                cv2.waitKey(1)
+                if said .find('종료') > -1:
+                     break
+
+                elif said.find('컬러') > -1 and said.find('저장') > -1:
+                    file = datetime.datetime.now().strftime("%Y%m%d_%H%M%S%f") + '.jpg'
+                    self.said = ""
+                    cv2.imwrite(file, frame)
+                    print(file, ' saved')
+                                        
+
+                elif said.find('흑백') > -1 and said.find('저장') > -1:
+                    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                    file = datetime.datetime.now().strftime("%Y%m%d_%H%M%S%f") + '.jpg'
+                    cv2.imwrite(file, gray)
+                    self.said = ""
+                    print(file, ' saved')
+
+
+            elif said .find('종료') > -1:
+                 break
+            elif said.find('컬러') > -1 and said.find('저장') > -1:
+                file = datetime.datetime.now().strftime("%Y%m%d_%H%M%S%f") + '.jpg'
+                self.said = ""
+                cv2.imwrite(file, frame)
+                print(file, ' saved')
+
+            elif said.find('흑백') > -1 and said.find('저장') < 0:
+
+                self.is_show_gray=True
+                self.said = ""
+                                       
+
+            elif said.find('흑백') > -1 and said.find('저장') > -1:
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                file = datetime.datetime.now().strftime("%Y%m%d_%H%M%S%f") + '.jpg'
+                cv2.imwrite(file, gray)
+                self.said = ""
+                print(file, ' saved')
+
+        pass
+
+    def audio(self):
+        
+        while True:
+            print('start voice recognition...')
+            with sr.Microphone() as source:
+                audio = self.recognizer.listen(source)
+                said =" "
+
+                try:
+                    said = self.recognizer.recognize_google(audio,language='ko-kr')
+                    print(said)
+                except Exception as e:
+                    print("exception:" + str(e))
+            self.said = said
+            print('voice recognition end...')
+            if said.find('종료') > -1:
+                break
+
+
+    def run(self):
+        videothr = threading.Thread(target = self.video)
+        audiothr = threading.Thread(target = self.audio)
+
+        videothr.start()
+        audiothr.start()
+
+        pass
+
+    def __del__(self):
+        self.video_capture.release()
+        cv2.destroyAllWindows()
+
+sswu_multimedia = Multimedia()    
+sswu_multimedia.run()                 
